@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWNS - My Reminders</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Navigation Bar */
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff !important;
+            margin-right: auto;
+        }
+
+        .navbar-custom .navbar-brand i {
+            margin-right: 0.5rem;
+            color: #00d4ff;
+        }
+
+        .navbar-custom .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .navbar-custom .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        /* Main Container */
+        .reminders-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .page-header p {
+            font-size: 1rem;
+            color: #666;
+            margin: 0;
+        }
+
+        /* Action Buttons Container */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .action-buttons .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        .action-buttons .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .utility-btn {
+            background: white;
+            color: #667eea;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .utility-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .utility-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Status Alert */
+        .status-alert {
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .status-alert strong {
+            color: #667eea;
+        }
+
+        /* Reminders Grid */
+        .reminders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Reminder Card */
+        .reminder-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reminder-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .reminder-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .reminder-card h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin: 0;
+            flex: 1;
+        }
+
+        .reminder-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .reminder-card-body {
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .reminder-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .reminder-detail i {
+            color: #764ba2;
+            width: 20px;
+            text-align: center;
+        }
+
+        .reminder-detail-label {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .reminder-detail-value {
+            color: #666;
+        }
+
+        .reminder-card-footer {
+            display: flex;
+            gap: 0.8rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .edit-btn, .delete-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .edit-btn:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .empty-state-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Debug Info */
+        .debug-info {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f0f0f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .debug-info-item {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal Styling */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .modal-title {
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .add-btn {
+                margin-left: 0;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .reminders-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reminder-card-footer {
+                gap: 0.5rem;
+            }
+
+            .edit-btn, .delete-btn {
+                padding: 0.5rem 0.3rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-custom .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .reminders-container {
+                padding: 1rem 0.5rem;
+            }
+
+            .action-buttons {
+                padding: 1rem;
+            }
+
+            .reminder-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Audio for alarms -->
+    <audio id="alarmSound" style="display:none"></audio>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar-custom">
+        <div class="container-fluid px-3 d-flex align-items-center">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-heartbeat"></i>SWNS
+            </a>
+            <a href="{% url 'dashboard' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="reminders-container">
+        <!-- CSRF Helper -->
+        <form id="csrfHelper" style="display:none">{% csrf_token %}</form>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-bell"></i> My Reminders
+            </h1>
+            <p>Manage all your wellness reminders in one place</p>
+        </div>
+
+        <!-- Status Alert -->
+        <div id="notificationStatus" class="status-alert alert">
+            <div style="font-size: 0.9rem;">
+                <i class="fas fa-info-circle"></i>
+                Notification support: <strong id="notifSupport">checking...</strong> —
+                Permission: <strong id="notifPerm">unknown</strong> —
+                Secure context: <strong id="secureCtx">?</strong>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button id="enableAlerts" class="utility-btn">
+                <i class="fas fa-bell-slash"></i> Enable Notifications
+            </button>
+            <button id="testAlert" class="utility-btn">
+                <i class="fas fa-vial"></i> Test Alert
+            </button>
+            <button id="forceCheck" class="utility-btn">
+                <i class="fas fa-sync-alt"></i> Force Check
+            </button>
+            <a href="{% url 'reminder' %}" class="add-btn">
+                <i class="fas fa-plus"></i> Add New Reminder
+            </a>
+        </div>
+
+        <!-- Debug Info (Hidden by default) -->
+        <div id="notificationDebug" class="debug-info" style="display:none">
+            <div class="debug-info-item">
+                Last check: <strong id="lastCheck">never</strong> — Found <strong id="lastCount">0</strong> reminders
+            </div>
+            <details style="margin-top: 0.5rem;">
+                <summary style="cursor: pointer; color: #667eea; font-weight: 600;">Raw Data</summary>
+                <pre id="rawDebug" style="max-height: 200px; overflow: auto; background: white; padding: 0.5rem; border-radius: 4px; margin-top: 0.5rem; display:none"></pre>
+            </details>
+        </div>
+
+        <!-- Reminders Grid -->
+        <div class="reminders-grid">
+            {% for reminder in reminders %}
+            <div class="reminder-card">
+                <div class="reminder-card-header">
+                    <h5>{{ reminder.medicine_name }}</h5>
+                    <span class="reminder-badge">{{ reminder.dosage }}</span>
+                </div>
+
+                <div class="reminder-card-body">
+                    <div class="reminder-detail">
+                        <i class="fas fa-user"></i>
+                        <span class="reminder-detail-label">Member:</span>
+                        <span class="reminder-detail-value">{{ reminder.member.name }}</span>
+                    </div>
+
+                    <div class="reminder-detail">
+                        <i class="fas fa-clock"></i>
+                        <span class="reminder-detail-label">Time:</span>
+                        <span class="reminder-detail-value">{{ reminder.time|time:'H:i' }}</span>
+                    </div>
+
+                    <div class="reminder-detail">
+                        <i class="fas fa-calendar"></i>
+                        <span class="reminder-detail-label">Date:</span>
+                        <span class="reminder-detail-value">{{ reminder.date|date:'M d, Y' }}</span>
+                    </div>
+
+                    {% if reminder.notes %}
+                    <div class="reminder-detail">
+                        <i class="fas fa-sticky-note"></i>
+                        <span class="reminder-detail-value">{{ reminder.notes }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="reminder-card-footer">
+                    <a href="{% url 'editReminder' reminder.id %}" class="edit-btn">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'deleteReminder' reminder.id %}" class="delete-btn">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No reminders found</p>
+                <p style="font-size: 0.95rem; color: #999;">Create your first reminder to get started with your wellness journey</p>
+                <a href="{% url 'reminder' %}" class="empty-state-btn">
+                    <i class="fas fa-plus"></i> Create Reminder
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modal for in-page notifications -->
+    <div class="modal fade" id="reminderModal" tabindex="-1" aria-labelledby="reminderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reminderModalLabel">
+                        <i class="fas fa-bell"></i> Reminder Alert
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 id="reminderModalText" style="color: #667eea; font-weight: 700; margin-bottom: 1rem;"></h6>
+                    <p style="color: #666;">
+                        <small id="reminderModalTime"></small>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background: #667eea; color: white;" data-bs-dismiss="modal">
+                        <i class="fas fa-check"></i> Acknowledged
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+(function(){
+  const pollInterval = 10000; // 10 sec
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = AudioCtx ? new AudioCtx() : null;
+  let audioUnlocked = false;
+  const audioElem = document.getElementById('alarmSound');
+
+  // track notified IDs on this device
+  const notifiedKey = 'swns_notified_ids_v1';
+  let notifiedIds = new Set();
+  try {
+    const raw = localStorage.getItem(notifiedKey);
+    if (raw) JSON.parse(raw).forEach(id => notifiedIds.add(String(id)));
+  } catch(e){ console.warn('load notified ids', e); }
+
+  function persistNotified(){
+    try {
+      localStorage.setItem(notifiedKey, JSON.stringify(Array.from(notifiedIds)));
+    } catch(e){}
+  }
+
+  function parseRemDate(r){
+    if (r.datetime) {
+      const d = new Date(r.datetime);
+      return isNaN(d) ? null : d;
+    }
+    return null;
+  }
+
+  function playBeep(){
+    if (!audioCtx) return;
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.value = 0.12;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      o.start(now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+      o.stop(now + 0.85);
+    } catch(e){ console.warn('beep failed', e); }
+  }
+
+  function playSoundFallback(){
+    if (audioElem && audioElem.src){
+      try {
+        audioElem.currentTime = 0;
+        audioElem.play();
+        return;
+      } catch(e){}
+    }
+    if (audioCtx && !audioUnlocked){
+      audioCtx.resume().then(()=>{
+        audioUnlocked = true;
+        playBeep();
+      }).catch(()=>{
+        playBeep();
+      });
+    } else {
+      playBeep();
+    }
+  }
+
+  function updateStatus(msg){
+    const supportEl = document.getElementById('notifSupport');
+    const permEl = document.getElementById('notifPerm');
+    const secureEl = document.getElementById('secureCtx');
+    const statusContainer = document.getElementById('notificationStatus');
+
+    if (supportEl) supportEl.textContent = ("Notification" in window) ? 'yes' : 'no';
+    if (permEl) permEl.textContent = ("Notification" in window) ? Notification.permission : 'n/a';
+    if (secureEl) secureEl.textContent =
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+        ? 'yes' : 'no';
+
+    if (msg && statusContainer){
+      statusContainer.innerHTML = '<div style="font-size: 0.9rem;"><i class="fas fa-info-circle"></i> '+msg+'</div>';
+    }
+
+    if (statusContainer && secureEl && secureEl.textContent === 'no'){
+      statusContainer.innerHTML =
+        '<div style="font-size: 0.9rem;"><i class="fas fa-exclamation-triangle"></i> This page is not in a secure context. ' +
+        'Browser notifications typically require HTTPS or localhost. Notifications may not work.</div>';
+    }
+  }
+
+  // unlock audio on first click
+  (function setupOneClickUnlock(){
+    async function oneClickHandler(){
+      if (audioCtx){
+        try {
+          await audioCtx.resume();
+          audioUnlocked = true;
+        } catch(e){}
+      }
+      document.removeEventListener('click', oneClickHandler);
+    }
+    document.addEventListener('click', oneClickHandler, {once: true});
+  })();
+
+  updateStatus();
+
+  async function fetchUpcoming(debug=false){
+    try{
+      const url = '{% url "api_upcoming_reminders" %}' + (debug ? '?debug=1' : '');
+      const resp = await fetch(url, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!resp.ok){
+        const status = document.getElementById('notificationStatus');
+        if (status) status.innerHTML = '<div style="font-size: 0.9rem;"><i class="fas fa-exclamation-circle"></i> Fetch error: '+resp.status+'</div>';
+        console.error('fetchUpcoming non-ok', resp.status);
+        return;
+      }
+
+      const data = await resp.json();
+      const reminders = Array.isArray(data) ? data :
+                        (Array.isArray(data.reminders) ? data.reminders : []);
+
+      try { document.getElementById('notificationDebug').style.display = 'block'; } catch(e){}
+      try { document.getElementById('lastCheck').textContent = new Date().toLocaleString(); } catch(e){}
+      try { document.getElementById('lastCount').textContent = reminders.length; } catch(e){}
+
+      const rawDebug = document.getElementById('rawDebug');
+      if (rawDebug){
+        rawDebug.style.display = (debug || reminders.length === 0) ? 'block' : 'none';
+        rawDebug.textContent = JSON.stringify(data, null, 2);
+      }
+
+      if (reminders.length === 0) return;
+
+      reminders.forEach(async (r) => {
+        const id = String(r.id || r.pk || r.reminder_id || r._id || Math.random());
+
+        // backend already filtered to "due now", so everything returned is in window
+        const scheduledDate = parseRemDate(r);
+
+        if (notifiedIds.has(id)){
+          // best-effort: mark notified on server
+          try{
+            fetch('{% url "api_mark_notified" 0 %}'.replace('/0/', '/' + id + '/'), {
+              method: 'POST',
+              headers: { 'X-CSRFToken': getCookie('csrftoken') },
+              credentials: 'same-origin'
+            });
+          } catch(e){}
+          return;
+        }
+
+        // show browser notification if allowed
+        let notifiedViaBrowser = false;
+        if ("Notification" in window && Notification.permission === 'granted'){
+          try{
+            const n = new Notification(
+              r.title || 'Reminder',
+              { body: r.dosage || '', tag: 'rem-'+id }
+            );
+            n.onclick = () => { window.focus(); };
+            notifiedViaBrowser = true;
+          } catch(e){
+            console.error('Notification creation failed', e);
+            updateStatus('Notification creation failed: ' + (e && e.message ? e.message : e));
+          }
+        }
+
+        // fallback: modal
+        if (!notifiedViaBrowser){
+          try{
+            const modalTitle = document.getElementById('reminderModalLabel');
+            const modalText = document.getElementById('reminderModalText');
+            const modalTime = document.getElementById('reminderModalTime');
+            if (modalTitle && modalText){
+              modalTitle.textContent = r.title || 'Reminder';
+              modalText.textContent = r.dosage || '';
+              modalTime.textContent = (scheduledDate ? scheduledDate.toLocaleString() : '');
+              var remModal = new bootstrap.Modal(document.getElementById('reminderModal'));
+              remModal.show();
+            }
+          } catch(e){
+            console.warn('popup error', e);
+            alert((r.title || 'Reminder') + '\n' + (r.dosage || ''));
+          }
+        }
+
+        playSoundFallback();
+
+        notifiedIds.add(id);
+        persistNotified();
+
+        try{
+          fetch('{% url "api_mark_notified" 0 %}'.replace('/0/', '/' + id + '/'), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            credentials: 'same-origin'
+          });
+        } catch(e){ console.warn('mark-notified failed', e); }
+      });
+
+    } catch(e){
+      console.error('upcoming fetch error', e);
+    }
+  }
+
+  // Force-check button
+  const forceBtn = document.getElementById('forceCheck');
+  if (forceBtn){
+    forceBtn.addEventListener('click', async function(){
+      forceBtn.textContent = 'Checking...';
+      forceBtn.disabled = true;
+      try{
+        await fetchUpcoming(true);
+      } finally{
+        setTimeout(()=>{ 
+          forceBtn.textContent = 'Force Check';
+          forceBtn.disabled = false;
+        }, 1200);
+      }
+    });
+  }
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  // Enable alerts button
+  const enableBtn = document.getElementById('enableAlerts');
+  if (enableBtn){
+    enableBtn.addEventListener('click', async function(){
+      if (audioCtx){
+        try{
+          await audioCtx.resume();
+          audioUnlocked = true;
+        } catch(e){ console.warn('audio resume failed', e); }
+      }
+      if (!("Notification" in window)){
+        updateStatus('This browser does not support notifications.');
+      } else {
+        try{
+          const perm = await Notification.requestPermission();
+          updateStatus();
+          if (perm === 'granted'){
+            try{
+              new Notification('SWNS: Notifications enabled', { body: 'You will receive wellness reminders.' });
+              updateStatus('Notifications enabled successfully.');
+            } catch(e){
+              console.error('Immediate test notification failed', e);
+              updateStatus('Notification granted but creation failed — maybe insecure context or blocked.');
+            }
+            enableBtn.textContent = 'Notifications Enabled';
+            enableBtn.disabled = true;
+          } else if (perm === 'denied') {
+            updateStatus('Notifications denied. Enable them in browser site settings if you want them.');
+          } else {
+            updateStatus('Notification permission not granted yet.');
+          }
+        } catch(e){
+          console.warn('requestPermission failed', e);
+          updateStatus('Unable to request notification permission: ' + (e && e.message ? e.message : e));
+        }
+      }
+    });
+  }
+
+  // Test Alert button
+  const testBtn = document.getElementById('testAlert');
+  if (testBtn){
+    testBtn.addEventListener('click', async function(){
+      if ("Notification" in window && Notification.permission !== 'granted'){
+        await Notification.requestPermission();
+        updateStatus();
+      }
+      if ("Notification" in window && Notification.permission === 'granted'){
+        try{
+          new Notification('Test Reminder', { body: 'This is a test alarm.' });
+        } catch(e){
+          updateStatus('Test notification failed: '+ (e && e.message ? e.message : e));
+        }
+      } else {
+        try{
+          var remModal = new bootstrap.Modal(document.getElementById('reminderModal'));
+          document.getElementById('reminderModalLabel').textContent = 'Test Reminder';
+          document.getElementById('reminderModalText').textContent = 'This is a test alarm.';
+          document.getElementById('reminderModalTime').textContent = new Date().toLocaleString();
+          remModal.show();
+        } catch(e){}
+      }
+      playSoundFallback();
+      testBtn.textContent = 'Test Sent';
+      setTimeout(()=>{ testBtn.textContent = 'Test Alert'; }, 1500);
+    });
+  }
+
+  // start polling
+  fetchUpcoming();
+  setInterval(fetchUpcoming, pollInterval);
+})();
+    </script>
+</body>
+</html>
+
+  <script>
+(function(){
+  const pollInterval = 10000; // 10 sec
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = AudioCtx ? new AudioCtx() : null;
+  let audioUnlocked = false;
+  const audioElem = document.getElementById('alarmSound');
+
+  // track notified IDs on this device
+  const notifiedKey = 'shrs_notified_ids_v1';
+  let notifiedIds = new Set();
+  try {
+    const raw = localStorage.getItem(notifiedKey);
+    if (raw) JSON.parse(raw).forEach(id => notifiedIds.add(String(id)));
+  } catch(e){ console.warn('load notified ids', e); }
+
+  function persistNotified(){
+    try {
+      localStorage.setItem(notifiedKey, JSON.stringify(Array.from(notifiedIds)));
+    } catch(e){}
+  }
+
+  function parseRemDate(r){
+    if (r.datetime) {
+      const d = new Date(r.datetime);
+      return isNaN(d) ? null : d;
+    }
+    return null;
+  }
+
+  function playBeep(){
+    if (!audioCtx) return;
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.value = 0.12;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      o.start(now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+      o.stop(now + 0.85);
+    } catch(e){ console.warn('beep failed', e); }
+  }
+
+  function playSoundFallback(){
+    if (audioElem && audioElem.src){
+      try {
+        audioElem.currentTime = 0;
+        audioElem.play();
+        return;
+      } catch(e){}
+    }
+    if (audioCtx && !audioUnlocked){
+      audioCtx.resume().then(()=>{
+        audioUnlocked = true;
+        playBeep();
+      }).catch(()=>{
+        playBeep();
+      });
+    } else {
+      playBeep();
+    }
+  }
+
+  function updateStatus(msg){
+    const supportEl = document.getElementById('notifSupport');
+    const permEl = document.getElementById('notifPerm');
+    const secureEl = document.getElementById('secureCtx');
+    const statusContainer = document.getElementById('notificationStatus');
+
+    if (supportEl) supportEl.textContent = ("Notification" in window) ? 'yes' : 'no';
+    if (permEl) permEl.textContent = ("Notification" in window) ? Notification.permission : 'n/a';
+    if (secureEl) secureEl.textContent =
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+        ? 'yes' : 'no';
+
+    if (msg && statusContainer){
+      statusContainer.innerHTML = '<div class="alert alert-info">'+msg+'</div>';
+    }
+
+    if (statusContainer && secureEl && secureEl.textContent === 'no'){
+      statusContainer.innerHTML =
+        '<div class="alert alert-warning">This page is not in a secure context. ' +
+        'Browser notifications typically require HTTPS or localhost. Notifications may not work.</div>';
+    }
+  }
+
+  // unlock audio on first click
+  (function setupOneClickUnlock(){
+    async function oneClickHandler(){
+      if (audioCtx){
+        try {
+          await audioCtx.resume();
+          audioUnlocked = true;
+        } catch(e){}
+      }
+      document.removeEventListener('click', oneClickHandler);
+    }
+    document.addEventListener('click', oneClickHandler, {once: true});
+  })();
+
+  updateStatus();
+
+  async function fetchUpcoming(debug=false){
+    try{
+      const url = '{% url "api_upcoming_reminders" %}' + (debug ? '?debug=1' : '');
+      const resp = await fetch(url, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!resp.ok){
+        const status = document.getElementById('notificationStatus');
+        if (status) status.innerHTML = '<div class="alert alert-danger">Fetch error: '+resp.status+'</div>';
+        console.error('fetchUpcoming non-ok', resp.status);
+        return;
+      }
+
+      const data = await resp.json();
+      const reminders = Array.isArray(data) ? data :
+                        (Array.isArray(data.reminders) ? data.reminders : []);
+
+      try { document.getElementById('notificationDebug').style.display = 'block'; } catch(e){}
+      try { document.getElementById('lastCheck').textContent = new Date().toLocaleString(); } catch(e){}
+      try { document.getElementById('lastCount').textContent = reminders.length; } catch(e){}
+
+      const rawDebug = document.getElementById('rawDebug');
+      if (rawDebug){
+        rawDebug.style.display = (debug || reminders.length === 0) ? 'block' : 'none';
+        rawDebug.textContent = JSON.stringify(data, null, 2);
+      }
+
+      if (reminders.length === 0) return;
+
+      reminders.forEach(async (r) => {
+        const id = String(r.id || r.pk || r.reminder_id || r._id || Math.random());
+
+        // backend already filtered to "due now", so everything returned is in window
+        const scheduledDate = parseRemDate(r);
+
+        if (notifiedIds.has(id)){
+          // best-effort: mark notified on server
+          try{
+            fetch('{% url "api_mark_notified" 0 %}'.replace('/0/', '/' + id + '/'), {
+              method: 'POST',
+              headers: { 'X-CSRFToken': getCookie('csrftoken') },
+              credentials: 'same-origin'
+            });
+          } catch(e){}
+          return;
+        }
+
+        // show browser notification if allowed
+        let notifiedViaBrowser = false;
+        if ("Notification" in window && Notification.permission === 'granted'){
+          try{
+            const n = new Notification(
+              r.title || 'Reminder',
+              { body: r.dosage || '', tag: 'rem-'+id }
+            );
+            n.onclick = () => { window.focus(); };
+            notifiedViaBrowser = true;
+          } catch(e){
+            console.error('Notification creation failed', e);
+            updateStatus('Notification creation failed: ' + (e && e.message ? e.message : e));
+          }
+        }
+
+        // fallback: modal
+        if (!notifiedViaBrowser){
+          try{
+            const modalTitle = document.getElementById('reminderModalLabel');
+            const modalText = document.getElementById('reminderModalText');
+            const modalTime = document.getElementById('reminderModalTime');
+            if (modalTitle && modalText){
+              modalTitle.textContent = r.title || 'Reminder';
+              modalText.textContent = r.dosage || '';
+              modalTime.textContent = (scheduledDate ? scheduledDate.toLocaleString() : '');
+              var remModal = new bootstrap.Modal(document.getElementById('reminderModal'));
+              remModal.show();
+            }
+          } catch(e){
+            console.warn('popup error', e);
+            alert((r.title || 'Reminder') + '\n' + (r.dosage || ''));
+          }
+        }
+
+        playSoundFallback();
+
+        notifiedIds.add(id);
+        persistNotified();
+
+        try{
+          fetch('{% url "api_mark_notified" 0 %}'.replace('/0/', '/' + id + '/'), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            credentials: 'same-origin'
+          });
+        } catch(e){ console.warn('mark-notified failed', e); }
+      });
+
+    } catch(e){
+      console.error('upcoming fetch error', e);
+    }
+  }
+
+  // Force-check button
+  const forceBtn = document.getElementById('forceCheck');
+  if (forceBtn){
+    forceBtn.addEventListener('click', async function(){
+      forceBtn.textContent = 'Checking...';
+      try{
+        await fetchUpcoming(true);
+      } finally{
+        setTimeout(()=>{ forceBtn.textContent = 'Force Check'; }, 1200);
+      }
+    });
+  }
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  // Enable alerts button
+  const enableBtn = document.getElementById('enableAlerts');
+  if (enableBtn){
+    enableBtn.addEventListener('click', async function(){
+      if (audioCtx){
+        try{
+          await audioCtx.resume();
+          audioUnlocked = true;
+        } catch(e){ console.warn('audio resume failed', e); }
+      }
+      if (!("Notification" in window)){
+        updateStatus('This browser does not support notifications.');
+      } else {
+        try{
+          const perm = await Notification.requestPermission();
+          updateStatus();
+          if (perm === 'granted'){
+            try{
+              new Notification('SHRS: Notifications enabled', { body: 'You will receive reminders.' });
+              updateStatus('Notifications enabled.');
+            } catch(e){
+              console.error('Immediate test notification failed', e);
+              updateStatus('Notification granted but creation failed — maybe insecure context or blocked.');
+            }
+            enableBtn.textContent = 'Alerts Enabled';
+            enableBtn.disabled = true;
+          } else if (perm === 'denied') {
+            updateStatus('Notifications denied. Enable them in browser site settings if you want them.');
+          } else {
+            updateStatus('Notification permission not granted yet.');
+          }
+        } catch(e){
+          console.warn('requestPermission failed', e);
+          updateStatus('Unable to request notification permission: ' + (e && e.message ? e.message : e));
+        }
+      }
+    });
+  }
+
+  // Test Alert button
+  const testBtn = document.getElementById('testAlert');
+  if (testBtn){
+    testBtn.addEventListener('click', async function(){
+      if ("Notification" in window && Notification.permission !== 'granted'){
+        await Notification.requestPermission();
+        updateStatus();
+      }
+      if ("Notification" in window && Notification.permission === 'granted'){
+        try{
+          new Notification('Test Reminder', { body: 'This is a test alarm.' });
+        } catch(e){
+          updateStatus('Test notification failed: '+ (e && e.message ? e.message : e));
+        }
+      } else {
+        try{
+          var remModal = new bootstrap.Modal(document.getElementById('reminderModal'));
+          document.getElementById('reminderModalLabel').textContent = 'Test Reminder';
+          document.getElementById('reminderModalText').textContent = 'This is a test alarm.';
+          document.getElementById('reminderModalTime').textContent = new Date().toLocaleString();
+          remModal.show();
+        } catch(e){}
+      }
+      playSoundFallback();
+      testBtn.textContent = 'Test Sent';
+      setTimeout(()=>{ testBtn.textContent = 'Test Alert'; }, 1500);
+    });
+  }
+
+  // start polling
+  fetchUpcoming();
+  setInterval(fetchUpcoming, pollInterval);
+})();
+</script>
+
+</body>
+</html>

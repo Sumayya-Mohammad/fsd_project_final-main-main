@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWNS - Delete Reminder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            padding: 1rem;
+        }
+
+        /* Navigation Bar */
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff !important;
+            margin-right: auto;
+        }
+
+        .navbar-custom .navbar-brand i {
+            margin-right: 0.5rem;
+            color: #00d4ff;
+        }
+
+        .navbar-custom .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .navbar-custom .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        /* Main Container */
+        .delete-container {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 80px;
+        }
+
+        /* Delete Card */
+        .delete-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Delete Header */
+        .delete-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .delete-header .warning-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .delete-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .delete-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        /* Delete Body */
+        .delete-body {
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .reminder-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .reminder-info-label {
+            font-size: 0.85rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .reminder-info-value {
+            font-size: 1.3rem;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .warning-text {
+            color: #999;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .danger-notice {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .danger-notice i {
+            color: #ffc107;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 0.2rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .cancel-btn, .delete-btn {
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .cancel-btn {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .delete-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .delete-header {
+                padding: 1.5rem;
+            }
+
+            .delete-header h2 {
+                font-size: 1.4rem;
+            }
+
+            .delete-body {
+                padding: 1.5rem;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .reminder-info-value {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar-custom">
+        <div class="container-fluid px-3 d-flex align-items-center">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-heartbeat"></i>SWNS
+            </a>
+            <a href="{% url 'rempages' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Reminders
+            </a>
+        </div>
+    </nav>
+
+    <!-- Delete Container -->
+    <div class="delete-container">
+        <div class="delete-card">
+            <!-- Header -->
+            <div class="delete-header">
+                <i class="fas fa-exclamation-circle warning-icon"></i>
+                <h2>Delete Reminder</h2>
+                <p>This action cannot be undone</p>
+            </div>
+
+            <!-- Body -->
+            <div class="delete-body">
+                <!-- Reminder Info -->
+                <div class="reminder-info">
+                    <div class="reminder-info-label">
+                        <i class="fas fa-bell"></i> Reminder to Delete
+                    </div>
+                    <div class="reminder-info-value">
+                        {{ reminder.medicine_name }}
+                    </div>
+                    <small style="color: #999; margin-top: 0.5rem; display: block;">
+                        <i class="fas fa-prescription-bottle"></i> {{ reminder.dosage }}
+                    </small>
+                </div>
+
+                <!-- Warning Notice -->
+                <div class="danger-notice">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Once you delete this reminder, it will be permanently removed from your account. This cannot be recovered.</span>
+                </div>
+
+                <!-- Confirmation Text -->
+                <p class="warning-text">
+                    Are you absolutely sure you want to delete this wellness reminder? All associated data will be permanently erased.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a href="{% url 'rempages' %}" class="cancel-btn">
+                        <i class="fas fa-times"></i> Keep It
+                    </a>
+                    <form method="post" style="width: 100%;">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn w-100">
+                            <i class="fas fa-trash-alt"></i> Delete Reminder
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

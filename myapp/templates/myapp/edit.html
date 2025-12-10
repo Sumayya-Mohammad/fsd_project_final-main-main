@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWNS - Edit Reminder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff !important;
+            margin-right: auto;
+        }
+
+        .navbar-custom .navbar-brand i {
+            margin-right: 0.5rem;
+            color: #00d4ff;
+        }
+
+        .navbar-custom .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .navbar-custom .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        /* Main Container */
+        .edit-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Header Section */
+        .edit-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .edit-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .edit-header p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Form Card */
+        .edit-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .form-section-title i {
+            font-size: 1.3rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 0.95rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+            font-size: 1rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        /* Row for Date/Time */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Textarea */
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Form Help Text */
+        .form-text {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 0.3rem;
+        }
+
+        /* Divider */
+        .form-divider {
+            border: none;
+            border-top: 2px solid #f0f0f0;
+            margin: 1.5rem 0;
+        }
+
+        /* Buttons Container */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Save Button */
+        .save-btn {
+            flex: 1;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Cancel Button */
+        .cancel-btn {
+            flex: 1;
+            padding: 1rem;
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .cancel-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .edit-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .edit-card {
+                padding: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group > * {
+                width: 100%;
+            }
+
+            .edit-container {
+                margin: 1rem auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-custom .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .edit-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .edit-card {
+                padding: 1rem;
+            }
+
+            .form-section-title {
+                font-size: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+        }
+
+        /* Error/Success Message Styling */
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+
+        .errorlist li {
+            background: #ff6b6b;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .errorlist li:before {
+            content: '⚠️ ';
+        }
+
+        /* Required Field Indicator */
+        .required-indicator {
+            color: #ff6b6b;
+            font-weight: 700;
+            margin-left: 0.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar-custom">
+        <div class="container-fluid px-3 d-flex align-items-center">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-heartbeat"></i>SWNS
+            </a>
+            <a href="{% url 'rempages' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Reminders
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="edit-container">
+        <!-- Header -->
+        <div class="edit-header">
+            <h1>
+                <i class="fas fa-edit"></i> Edit Reminder
+            </h1>
+            <p>Update your wellness reminder details</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="edit-card">
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Display any form errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Reminder Details Section -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-bell"></i> Reminder Details
+                    </div>
+
+                    {% if form.medicine_name %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.medicine_name.id_for_label }}">
+                            <i class="fas fa-capsules"></i> Reminder Title
+                            {% if form.medicine_name.field.required %}<span class="required-indicator">*</span>{% endif %}
+                        </label>
+                        {{ form.medicine_name }}
+                        {% if form.medicine_name.errors %}
+                            <div class="text-danger mt-2">{{ form.medicine_name.errors.0 }}</div>
+                        {% endif %}
+                        <small class="form-text">What would you like to be reminded about?</small>
+                    </div>
+                    {% endif %}
+
+                    {% if form.dosage %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.dosage.id_for_label }}">
+                            <i class="fas fa-prescription-bottle"></i> Dosage / Category
+                            {% if form.dosage.field.required %}<span class="required-indicator">*</span>{% endif %}
+                        </label>
+                        {{ form.dosage }}
+                        {% if form.dosage.errors %}
+                            <div class="text-danger mt-2">{{ form.dosage.errors.0 }}</div>
+                        {% endif %}
+                        <small class="form-text">Specify the dosage or category of this reminder</small>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Schedule Section -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-calendar-alt"></i> Schedule
+                    </div>
+
+                    <div class="form-row">
+                        {% if form.date %}
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.date.id_for_label }}">
+                                <i class="fas fa-calendar"></i> Date
+                                {% if form.date.field.required %}<span class="required-indicator">*</span>{% endif %}
+                            </label>
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                                <div class="text-danger mt-2">{{ form.date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if form.time %}
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.time.id_for_label }}">
+                                <i class="fas fa-clock"></i> Time
+                                {% if form.time.field.required %}<span class="required-indicator">*</span>{% endif %}
+                            </label>
+                            {{ form.time }}
+                            {% if form.time.errors %}
+                                <div class="text-danger mt-2">{{ form.time.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Additional Notes Section -->
+                {% if form.notes %}
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-sticky-note"></i> Additional Notes
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.notes.id_for_label }}">
+                            <i class="fas fa-comment"></i> Notes (Optional)
+                        </label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger mt-2">{{ form.notes.errors.0 }}</div>
+                        {% endif %}
+                        <small class="form-text">Add any special instructions or details about this reminder</small>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="save-btn">
+                        <i class="fas fa-check-circle"></i> Save Changes
+                    </button>
+                    <a href="{% url 'rempages' %}" class="cancel-btn">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Apply custom styling to form fields
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+                    input.classList.add('form-control');
+                    if (input.tagName === 'SELECT') {
+                        input.classList.remove('form-control');
+                        input.classList.add('form-select');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
